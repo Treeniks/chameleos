@@ -118,7 +118,6 @@ impl Dispatch<ZwpTabletToolV2, (), State> for TabletState {
 
         let tablet = &mut state.tablet;
         let draw = &mut state.draw;
-        let wayland_state = &state.wayland;
 
         // TODO this is very similar to MouseState
         if let Some(sequence) = tablet.event_sequence.dispatch(event) {
@@ -134,9 +133,9 @@ impl Dispatch<ZwpTabletToolV2, (), State> for TabletState {
                 && let Some(pos) = sequence.motion.or(tablet.pos)
             {
                 if tablet.button_held {
-                    tablet.erased_something |= draw.erase(wayland_state, pos);
+                    tablet.erased_something |= draw.erase(pos);
                 } else {
-                    draw.add_point_to_line(wayland_state, pos);
+                    draw.add_point_to_line(pos);
                 }
             }
 

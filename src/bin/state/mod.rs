@@ -4,12 +4,7 @@ mod draw;
 mod wayland;
 
 use wayland_client::Connection;
-use wayland_client::Dispatch;
 use wayland_client::EventQueue;
-use wayland_client::Proxy;
-use wayland_client::QueueHandle;
-
-use wayland_client::protocol::wl_callback::WlCallback;
 
 use log::Level;
 use log::log;
@@ -109,30 +104,30 @@ impl State {
         log!(target: "chameleos::general", Level::Info, "hide");
         self.hidden = true;
         self.deactivate();
-        self.force_render();
+        self.request_frame();
     }
 
     pub fn unhide(&mut self) {
         log!(target: "chameleos::general", Level::Info, "unhide");
         self.hidden = false;
-        self.force_render();
+        self.request_frame();
     }
 
     pub fn undo(&mut self) {
         if !self.hidden {
-            self.draw.undo(&self.wayland);
+            self.draw.undo();
         }
     }
 
     pub fn redo(&mut self) {
         if !self.hidden {
-            self.draw.redo(&self.wayland);
+            self.draw.redo();
         }
     }
 
     pub fn clear(&mut self) {
         if !self.hidden {
-            self.draw.clear(&self.wayland);
+            self.draw.clear();
         }
     }
 
@@ -163,7 +158,7 @@ impl State {
             self.wgpu = Some(wgpu);
 
             // some compositors are unhappy if we don't force render here
-            self.force_render();
+            self.render();
         }
     }
 
@@ -173,9 +168,13 @@ impl State {
         }
     }
 
-    fn force_render(&mut self) {
-        if let Some(ref wgpu) = self.wgpu {
-            self.draw.force_render(wgpu, self.hidden);
+    pub fn request_frame(&mut self) {
+        self.wayland.request_frame();
+    }
+
+    pub fn request_frame_if_changed(&mut self) {
+        if self.draw.changed() {
+            self.wayland.request_frame();
         }
     }
 }
@@ -183,26 +182,5 @@ impl State {
 impl Drop for State {
     fn drop(&mut self) {
         self.wgpu.take();
-    }
-}
-
-impl Dispatch<WlCallback, ()> for State {
-    fn event(
-        state: &mut Self,
-        _callback: &WlCallback,
-        event: <WlCallback as Proxy>::Event,
-        _data: &(),
-        _conn: &Connection,
-        _qhandle: &QueueHandle<Self>,
-    ) {
-        log!(target: "chameleos::wayland", Level::Debug, "WlCallback: {:?}", event);
-
-        use wayland_client::protocol::wl_callback::Event;
-        match event {
-            Event::Done { callback_data: _ } => {
-                state.render();
-            }
-            _ => {}
-        }
     }
 }

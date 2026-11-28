@@ -1,4 +1,3 @@
-use super::wayland::WaylandState;
 use crate::render::Geometry;
 use crate::render::WgpuState;
 
@@ -67,12 +66,6 @@ impl DrawState {
     }
 
     pub fn render(&mut self, wgpu: &WgpuState, hidden: bool) {
-        if self.changed {
-            self.force_render(wgpu, hidden);
-        }
-    }
-
-    pub fn force_render(&mut self, wgpu: &WgpuState, hidden: bool) {
         let lines = self.recorder.container();
         if hidden {
             wgpu.render(std::iter::empty());
@@ -87,28 +80,27 @@ impl DrawState {
         self.changed = false;
     }
 
-    fn mark_change(&mut self, wayland_state: &WaylandState) {
-        wayland_state.frame();
+    pub fn changed(&self) -> bool {
+        self.changed
+    }
+
+    fn mark_change(&mut self) {
         self.changed = true;
     }
 
-    pub fn add_point_to_line(
-        &mut self,
-        wayland_state: &WaylandState,
-        (mouse_x, mouse_y): (f64, f64),
-    ) {
+    pub fn add_point_to_line(&mut self, (mouse_x, mouse_y): (f64, f64)) {
         let new_x = mouse_x as f32;
         let new_y = self.height as f32 - mouse_y as f32;
         match self.current_line.last() {
             Some((x, y)) => {
                 if f32::abs(x - new_x) + f32::abs(y - new_y) > crate::EPSILON {
                     self.current_line.push((new_x, new_y));
-                    self.mark_change(wayland_state);
+                    self.mark_change();
                 }
             }
             None => {
                 self.current_line.push((new_x, new_y));
-                self.mark_change(wayland_state);
+                self.mark_change();
             }
         }
 
@@ -130,21 +122,21 @@ impl DrawState {
         result
     }
 
-    pub fn undo(&mut self, wayland_state: &WaylandState) {
+    pub fn undo(&mut self) {
         self.undoredo.undo(&mut self.recorder);
-        self.mark_change(wayland_state);
+        self.mark_change();
     }
 
-    pub fn redo(&mut self, wayland_state: &WaylandState) {
+    pub fn redo(&mut self) {
         self.undoredo.redo(&mut self.recorder);
-        self.mark_change(wayland_state);
+        self.mark_change();
     }
 
     pub fn commit_undoredo(&mut self) {
         self.undoredo.commit(&mut self.recorder);
     }
 
-    pub fn clear(&mut self, wayland_state: &WaylandState) {
+    pub fn clear(&mut self) {
         // we cut the line first so an existing line is added to the undoredo stack
         if self.cut_line() {
             self.commit_undoredo();
@@ -153,12 +145,12 @@ impl DrawState {
         if !self.recorder.container().is_empty() {
             self.recorder.clear();
             self.commit_undoredo();
-            self.mark_change(wayland_state);
+            self.mark_change();
         }
     }
 
     /// Returns true if something was erased.
-    pub fn erase(&mut self, wayland_state: &WaylandState, (mouse_x, mouse_y): (f64, f64)) -> bool {
+    pub fn erase(&mut self, (mouse_x, mouse_y): (f64, f64)) -> bool {
         let x = mouse_x as f32;
         let y = self.height as f32 - mouse_y as f32;
 
@@ -208,7 +200,7 @@ impl DrawState {
 
         if let Some(i) = to_remove {
             self.recorder.swap_remove(&i);
-            self.mark_change(wayland_state);
+            self.mark_change();
             true
         } else {
             false

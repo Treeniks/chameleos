@@ -118,7 +118,9 @@ fn main() {
         .insert(loop_handle)
         .unwrap();
 
-    event_loop.run(None, &mut state, |_| {}).unwrap();
+    event_loop
+        .run(None, &mut state, |state| state.request_frame_if_changed())
+        .unwrap();
 
     println!("Exiting");
 }

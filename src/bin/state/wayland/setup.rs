@@ -63,6 +63,7 @@ impl SetupWaylandState {
             layer_surface: self.layer_surface.unwrap(),
             cursor_shape_manager: self.cursor_shape_manager.unwrap(),
             tablet_manager: self.tablet_manager.unwrap(),
+            frame_pending: false,
         }
     }
 }

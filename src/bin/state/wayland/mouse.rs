@@ -70,7 +70,6 @@ impl Dispatch<WlPointer, (), State> for MouseState {
 
         let mouse = &mut state.mouse;
         let draw = &mut state.draw;
-        let wayland_state = &state.wayland;
 
         if let Some(sequence) = mouse.event_sequence.dispatch(event) {
             mouse.update_state(sequence);
@@ -83,9 +82,9 @@ impl Dispatch<WlPointer, (), State> for MouseState {
 
             if let Some(pos) = sequence.motion.or(mouse.mouse_pos) {
                 if mouse.right_button_held {
-                    mouse.erased_something |= draw.erase(wayland_state, pos);
+                    mouse.erased_something |= draw.erase(pos);
                 } else if mouse.left_button_held {
-                    draw.add_point_to_line(wayland_state, pos);
+                    draw.add_point_to_line(pos);
                 }
             }
 

@@ -13,6 +13,7 @@ use wayland_client::QueueHandle;
 use wayland_client::WEnum;
 use wayland_client::delegate_dispatch;
 
+use wayland_client::protocol::wl_callback::WlCallback;
 use wayland_client::protocol::wl_compositor::WlCompositor;
 use wayland_client::protocol::wl_display::WlDisplay;
 use wayland_client::protocol::wl_region::WlRegion;
@@ -53,6 +54,8 @@ pub struct WaylandState {
 
     cursor_shape_manager: WpCursorShapeManagerV1,
     tablet_manager: ZwpTabletManagerV2,
+
+    frame_pending: bool,
 }
 
 impl WaylandState {
@@ -68,19 +71,22 @@ impl WaylandState {
 
         setup_queue.roundtrip(&mut setup_wayland_state).unwrap();
 
-        let wayland_state = setup_wayland_state.into_wayland_state(
+        let mut wayland_state = setup_wayland_state.into_wayland_state(
             connection.clone(),
             event_queue.handle(),
             display,
         );
-        wayland_state.frame();
+        wayland_state.request_frame();
 
         (wayland_state, connection, event_queue)
     }
 
-    pub fn frame(&self) {
-        self.surface.frame(&self.qhandle, ());
-        self.surface.commit();
+    pub fn request_frame(&mut self) {
+        if !self.frame_pending {
+            self.frame_pending = true;
+            self.surface.frame(&self.qhandle, ());
+            self.surface.commit();
+        }
     }
 
     pub fn activate(&self) {
@@ -102,6 +108,29 @@ impl WaylandState {
         &self.display
     }
 }
+
+impl Dispatch<WlCallback, (), State> for WaylandState {
+    fn event(
+        state: &mut State,
+        _callback: &WlCallback,
+        event: <WlCallback as Proxy>::Event,
+        _data: &(),
+        _conn: &Connection,
+        _qhandle: &QueueHandle<State>,
+    ) {
+        log!(target: "chameleos::wayland", Level::Debug, "WlCallback: {:?}", event);
+
+        use wayland_client::protocol::wl_callback::Event;
+        match event {
+            Event::Done { callback_data: _ } => {
+                state.wayland.frame_pending = false;
+                state.render();
+            }
+            _ => {}
+        }
+    }
+}
+delegate_dispatch!(State: [WlCallback: ()] => WaylandState);
 
 delegate_log!(WlCompositor);
 delegate_log!(WlSurface);
