@@ -3,6 +3,8 @@
 mod draw;
 mod wayland;
 
+use std::process::ExitCode;
+
 use wayland_client::Connection;
 use wayland_client::EventQueue;
 
@@ -37,7 +39,7 @@ macro_rules! delegate_log {
 use delegate_log;
 
 pub struct State {
-    exit_requested: bool,
+    exit_requested: Option<ExitCode>,
 
     active: bool,
     hidden: bool,
@@ -57,7 +59,7 @@ impl State {
             wayland::WaylandState::setup(cli.force_backend);
 
         let state = Self {
-            exit_requested: false,
+            exit_requested: None,
             active: false,
             hidden: false,
             wayland: wayland_state,
@@ -70,11 +72,11 @@ impl State {
         (state, connection, event_queue)
     }
 
-    pub fn request_exit(&mut self) {
-        self.exit_requested = true;
+    pub fn request_exit(&mut self, exit_code: ExitCode) {
+        self.exit_requested.get_or_insert(exit_code);
     }
 
-    pub fn exit_requested(&self) -> bool {
+    pub fn exit_requested(&self) -> Option<ExitCode> {
         self.exit_requested
     }
 

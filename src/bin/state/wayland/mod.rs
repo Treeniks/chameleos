@@ -5,6 +5,8 @@ mod tablet;
 pub use mouse::MouseState;
 pub use tablet::TabletState;
 
+use std::process::ExitCode;
+
 use wayland_client::Connection;
 use wayland_client::Dispatch;
 use wayland_client::EventQueue;
@@ -201,7 +203,7 @@ impl Dispatch<ZwlrLayerSurfaceV1, Option<Backend>, State> for WaylandState {
             }
             Event::Closed => {
                 eprintln!("layer surface closed");
-                state.request_exit();
+                state.request_exit(ExitCode::FAILURE);
             }
             _ => {}
         }

@@ -1,4 +1,5 @@
 use std::io::Read;
+use std::process::ExitCode;
 
 use std::os::linux::net::SocketAddrExt;
 use std::os::unix::net::SocketAddr;
@@ -42,7 +43,7 @@ struct Cli {
     force_backend: Option<render::Backend>,
 }
 
-fn main() {
+fn main() -> ExitCode {
     env_logger::init();
 
     let cli = Cli::parse();
@@ -106,11 +107,11 @@ fn main() {
                 }
                 Command::StrokeWidth { width } => state.set_stroke_width(width),
                 Command::StrokeColor { color } => state.set_stroke_color(color),
-                Command::Exit => state.request_exit(),
+                Command::Exit => state.request_exit(ExitCode::SUCCESS),
             },
             calloop::channel::Event::Closed => {
                 eprintln!("listener channel closed");
-                state.request_exit();
+                state.request_exit(ExitCode::FAILURE);
             }
         })
         .unwrap();
@@ -118,9 +119,11 @@ fn main() {
         .insert(loop_handle)
         .unwrap();
 
+    let mut exit_code = ExitCode::FAILURE;
     event_loop
         .run(None, &mut state, |state| {
-            if state.exit_requested() {
+            if let Some(code) = state.exit_requested() {
+                exit_code = code;
                 stop_handle.stop();
                 return;
             }
@@ -129,4 +132,5 @@ fn main() {
         .unwrap();
 
     println!("Exiting");
+    exit_code
 }
