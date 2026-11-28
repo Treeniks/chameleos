@@ -15,8 +15,8 @@ default-run = "chameleos"
 name = "chameleos_core"
 
 [dependencies]
-clap = { version = "4.6.7", features = ["derive"] }
-csscolorparser = "0.8.4"
+clap = { version = "4.6.10", features = ["derive"] }
+csscolorparser = "0.9.2"
 
 wayland-client = "0.31.15"
 # layer shell
@@ -29,19 +29,19 @@ wayland-protocols = { version = "0.32.13", features = [
 ] }
 # required to get raw window handles
 wayland-backend = { version = "0.3.17", features = ["client_system"] }
-calloop = "0.14.4"
+calloop = "0.14.5"
 calloop-wayland-source = "0.4.1"
 
-wgpu = "30.0.1"
+wgpu = "30.0.2"
 raw-window-handle = "0.6.2"
-env_logger = "0.11.11"
-log = "0.4.34"
-pollster = "1.0.1"
+env_logger = "0.11.12"
+log = "0.4.35"
+pollster = "1.0.3"
 
 lyon = "1.0.19"
 bytemuck = "1.25.2"
 
-undoredo = { version = "0.15.1", features = ["derive"] }
+undoredo = { version = "0.17.1", features = ["derive"] }
 
 [build-dependencies]
 chrono = "0.4.45"
