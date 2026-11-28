@@ -226,9 +226,9 @@ impl State {
         (state, connection, event_queue)
     }
 
-    pub fn toggle_input(&mut self, qhandle: &QueueHandle<Self>) {
+    pub fn toggle_input(&mut self) {
         if self.active {
-            self.deactivate(qhandle);
+            self.deactivate();
         } else {
             self.activate();
         }
@@ -247,28 +247,31 @@ impl State {
         self.active = true;
     }
 
-    pub fn deactivate(&mut self, qhandle: &QueueHandle<Self>) {
+    pub fn deactivate(&mut self) {
         log!(target: "chameleos::general", Level::Info, "deactivate");
-        let empty_region = self.wayland.compositor.create_region(qhandle, ());
+        let empty_region = self
+            .wayland
+            .compositor
+            .create_region(&self.wayland.qhandle, ());
         self.wayland.surface.set_input_region(Some(&empty_region));
         self.wayland.surface.commit();
 
         self.active = false;
     }
 
-    pub fn toggle_hide(&mut self, qhandle: &QueueHandle<Self>) {
+    pub fn toggle_hide(&mut self) {
         if self.hidden {
             self.unhide();
         } else {
-            self.hide(qhandle);
+            self.hide();
         }
         self.force_render();
     }
 
-    pub fn hide(&mut self, qhandle: &QueueHandle<Self>) {
+    pub fn hide(&mut self) {
         log!(target: "chameleos::general", Level::Info, "hide");
         self.hidden = true;
-        self.deactivate(qhandle);
+        self.deactivate();
         self.force_render();
     }
 

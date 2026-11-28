@@ -61,9 +61,7 @@ fn main() {
     let mut listener_buffer: Vec<u8> = Vec::with_capacity(128);
 
     let (mut state, connection, event_queue) = state::State::setup_wayland(cli);
-    let qhandle = event_queue.handle();
-
-    state.deactivate(&qhandle);
+    state.deactivate();
 
     let (sender, receiver) = calloop::channel::channel();
 
@@ -93,18 +91,18 @@ fn main() {
     loop_handle
         .insert_source(receiver, move |event, (), state| match event {
             calloop::channel::Event::Msg(command) => match command {
-                Command::Toggle => state.toggle_input(&qhandle),
+                Command::Toggle => state.toggle_input(),
                 Command::Activate => state.activate(),
-                Command::Deactivate => state.deactivate(&qhandle),
-                Command::ToggleHide => state.toggle_hide(&qhandle),
-                Command::Hide => state.hide(&qhandle),
+                Command::Deactivate => state.deactivate(),
+                Command::ToggleHide => state.toggle_hide(),
+                Command::Hide => state.hide(),
                 Command::Unhide => state.unhide(),
                 Command::Undo => state.undo(),
                 Command::Redo => state.redo(),
                 Command::Clear => state.clear(),
                 Command::ClearAndDeactivate => {
                     state.clear();
-                    state.deactivate(&qhandle);
+                    state.deactivate();
                 }
                 Command::StrokeWidth { width } => state.set_stroke_width(width),
                 Command::StrokeColor { color } => state.set_stroke_color(color),
