@@ -103,7 +103,6 @@ impl State {
         } else {
             self.hide();
         }
-        self.force_render();
     }
 
     pub fn hide(&mut self) {
