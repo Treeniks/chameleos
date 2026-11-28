@@ -7,10 +7,12 @@ use wayland_client::Dispatch;
 use wayland_client::Proxy;
 use wayland_client::QueueHandle;
 use wayland_client::WEnum;
+use wayland_client::delegate_dispatch;
 
 use wayland_protocols::wp::cursor_shape::v1::client::wp_cursor_shape_device_v1::Shape;
 use wayland_protocols::wp::cursor_shape::v1::client::wp_cursor_shape_device_v1::WpCursorShapeDeviceV1;
 
+use wayland_protocols::wp::tablet::zv2::client::zwp_tablet_manager_v2::ZwpTabletManagerV2;
 use wayland_protocols::wp::tablet::zv2::client::zwp_tablet_pad_v2::ZwpTabletPadV2;
 use wayland_protocols::wp::tablet::zv2::client::zwp_tablet_seat_v2::ZwpTabletSeatV2;
 use wayland_protocols::wp::tablet::zv2::client::zwp_tablet_tool_v2::ZwpTabletToolV2;
@@ -22,6 +24,9 @@ use wayland_protocols::wp::tablet::zv2::client::zwp_tablet_seat_v2::EVT_TOOL_ADD
 
 use log::Level;
 use log::log;
+
+use super::State;
+use super::delegate_log;
 
 #[derive(Default)]
 pub struct TabletState {
@@ -62,14 +67,14 @@ impl TabletState {
     }
 }
 
-impl Dispatch<ZwpTabletSeatV2, (), super::State> for TabletState {
+impl Dispatch<ZwpTabletSeatV2, (), State> for TabletState {
     fn event(
-        state: &mut super::State,
+        state: &mut State,
         _tablet_seat: &ZwpTabletSeatV2,
         event: <ZwpTabletSeatV2 as Proxy>::Event,
         _data: &(),
         _conn: &Connection,
-        qhandle: &QueueHandle<super::State>,
+        qhandle: &QueueHandle<State>,
     ) {
         log!(target: "chameleos::wayland", Level::Info, "ZwpTabletSeatV2: {:?}", event);
 
@@ -92,21 +97,22 @@ impl Dispatch<ZwpTabletSeatV2, (), super::State> for TabletState {
         }
     }
 
-    wayland_client::event_created_child!(super::State, ZwpTabletSeatV2, [
+    wayland_client::event_created_child!(State, ZwpTabletSeatV2, [
         EVT_TABLET_ADDED_OPCODE => (ZwpTabletV2, ()),
         EVT_TOOL_ADDED_OPCODE => (ZwpTabletToolV2, ()),
         EVT_PAD_ADDED_OPCODE => (ZwpTabletPadV2, ()),
     ]);
 }
+delegate_dispatch!(State: [ZwpTabletSeatV2: ()] => TabletState);
 
-impl Dispatch<ZwpTabletToolV2, (), super::State> for TabletState {
+impl Dispatch<ZwpTabletToolV2, (), State> for TabletState {
     fn event(
-        state: &mut super::State,
+        state: &mut State,
         tablet_tool: &ZwpTabletToolV2,
         event: <ZwpTabletToolV2 as Proxy>::Event,
         _data: &(),
         _conn: &Connection,
-        _qhandle: &QueueHandle<super::State>,
+        _qhandle: &QueueHandle<State>,
     ) {
         log!(target: "chameleos::wayland", Level::Debug, "ZwpTabletToolV2: {:?}", event);
 
@@ -148,6 +154,11 @@ impl Dispatch<ZwpTabletToolV2, (), super::State> for TabletState {
         }
     }
 }
+delegate_dispatch!(State: [ZwpTabletToolV2: ()] => TabletState);
+
+delegate_log!(ZwpTabletManagerV2);
+delegate_log!(ZwpTabletV2);
+delegate_log!(ZwpTabletPadV2);
 
 #[derive(Default, Clone, Copy)]
 struct EventSequence {

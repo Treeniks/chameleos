@@ -60,7 +60,7 @@ fn main() {
     };
     let mut listener_buffer: Vec<u8> = Vec::with_capacity(128);
 
-    let (mut state, connection, event_queue) = state::State::setup_wayland(cli);
+    let (mut state, connection, event_queue) = state::State::setup(cli);
     state.deactivate();
 
     let (sender, receiver) = calloop::channel::channel();

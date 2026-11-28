@@ -3,6 +3,7 @@ use wayland_client::Dispatch;
 use wayland_client::Proxy;
 use wayland_client::QueueHandle;
 use wayland_client::WEnum;
+use wayland_client::delegate_dispatch;
 
 use wayland_client::protocol::wl_pointer::WlPointer;
 
@@ -11,6 +12,8 @@ use wayland_protocols::wp::cursor_shape::v1::client::wp_cursor_shape_device_v1::
 
 use log::Level;
 use log::log;
+
+use super::State;
 
 #[derive(Default)]
 pub struct MouseState {
@@ -54,14 +57,14 @@ impl MouseState {
     }
 }
 
-impl Dispatch<WlPointer, (), super::State> for MouseState {
+impl Dispatch<WlPointer, (), State> for MouseState {
     fn event(
-        state: &mut super::State,
+        state: &mut State,
         _pointer: &WlPointer,
         event: <WlPointer as Proxy>::Event,
         _data: &(),
         _conn: &Connection,
-        _qhandle: &QueueHandle<super::State>,
+        _qhandle: &QueueHandle<State>,
     ) {
         log!(target: "chameleos::wayland", Level::Debug, "WlPointer: {:?}", event);
 
@@ -173,3 +176,4 @@ impl EventSequence {
         }
     }
 }
+delegate_dispatch!(State: [WlPointer: ()] => MouseState);

@@ -1,4 +1,4 @@
-use super::WaylandState;
+use super::wayland::WaylandState;
 use crate::render::Geometry;
 use crate::render::WgpuState;
 
