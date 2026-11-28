@@ -37,9 +37,9 @@ use super::delegate_log;
 
 #[allow(unused)]
 pub struct WaylandState {
-    /// This is required to be kept in order to prevent a SIGSEV from wgpu on drop.
-    /// We could alternatively make sure the [State] is dropped before the [Connection] in main,
-    /// but this way [State] is more resiliant.
+    /// This is required to be kept in order to prevent a SIGSEGV from wgpu on drop. We could
+    /// alternatively make sure the [State] is dropped before the [Connection] in main, but this
+    /// way [State] is more resilient.
     connection: Connection,
     qhandle: QueueHandle<State>,
 
