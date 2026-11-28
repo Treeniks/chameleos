@@ -37,6 +37,8 @@ macro_rules! delegate_log {
 use delegate_log;
 
 pub struct State {
+    exit_requested: bool,
+
     active: bool,
     hidden: bool,
 
@@ -55,6 +57,7 @@ impl State {
             wayland::WaylandState::setup(cli.force_backend);
 
         let state = Self {
+            exit_requested: false,
             active: false,
             hidden: false,
             wayland: wayland_state,
@@ -65,6 +68,14 @@ impl State {
         };
 
         (state, connection, event_queue)
+    }
+
+    pub fn request_exit(&mut self) {
+        self.exit_requested = true;
+    }
+
+    pub fn exit_requested(&self) -> bool {
+        self.exit_requested
     }
 
     pub fn toggle_input(&mut self) {

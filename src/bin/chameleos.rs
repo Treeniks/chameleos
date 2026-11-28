@@ -89,7 +89,7 @@ fn main() {
     let stop_handle = event_loop.get_signal();
 
     loop_handle
-        .insert_source(receiver, move |event, (), state| match event {
+        .insert_source(receiver, |event, (), state| match event {
             calloop::channel::Event::Msg(command) => match command {
                 Command::Toggle => state.toggle_input(),
                 Command::Activate => state.activate(),
@@ -106,11 +106,11 @@ fn main() {
                 }
                 Command::StrokeWidth { width } => state.set_stroke_width(width),
                 Command::StrokeColor { color } => state.set_stroke_color(color),
-                Command::Exit => stop_handle.stop(),
+                Command::Exit => state.request_exit(),
             },
             calloop::channel::Event::Closed => {
                 eprintln!("listener channel closed");
-                stop_handle.stop();
+                state.request_exit();
             }
         })
         .unwrap();
@@ -119,7 +119,13 @@ fn main() {
         .unwrap();
 
     event_loop
-        .run(None, &mut state, |state| state.request_frame_if_changed())
+        .run(None, &mut state, |state| {
+            if state.exit_requested() {
+                stop_handle.stop();
+                return;
+            }
+            state.request_frame_if_changed();
+        })
         .unwrap();
 
     println!("Exiting");

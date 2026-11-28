@@ -199,7 +199,10 @@ impl Dispatch<ZwlrLayerSurfaceV1, Option<Backend>, State> for WaylandState {
                 layer_surface.ack_configure(serial);
                 state.configure(width, height, *force_backend);
             }
-            Event::Closed => {}
+            Event::Closed => {
+                eprintln!("layer surface closed");
+                state.request_exit();
+            }
             _ => {}
         }
     }
