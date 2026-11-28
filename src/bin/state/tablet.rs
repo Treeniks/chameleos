@@ -23,8 +23,6 @@ use wayland_protocols::wp::tablet::zv2::client::zwp_tablet_seat_v2::EVT_TOOL_ADD
 use log::Level;
 use log::log;
 
-use super::mouse;
-
 #[derive(Default)]
 pub struct TabletState {
     event_sequence: EventSequence,
