@@ -16,7 +16,7 @@ name = "chameleos_core"
 
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }
-csscolorparser = "0.8.4"
+csscolorparser = "0.9.2"
 
 wayland-client = "0.31.15"
 # layer shell
@@ -41,7 +41,7 @@ pollster = "1.0.3"
 lyon = "1.0.19"
 bytemuck = "1.25.2"
 
-undoredo = { version = "0.15.1", features = ["derive"] }
+undoredo = { version = "0.17.1", features = ["derive"] }
 
 [build-dependencies]
 chrono = "0.4.45"
