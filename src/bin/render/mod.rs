@@ -71,6 +71,29 @@ impl WgpuState {
         &self.surface_config
     }
 
+    fn create_multisampled_texture(
+        device: &wgpu::Device,
+        surface_config: &wgpu::SurfaceConfiguration,
+    ) -> (wgpu::Texture, wgpu::TextureView) {
+        let multisampled_texture = device.create_texture(&wgpu::TextureDescriptor {
+            label: None,
+            size: wgpu::Extent3d {
+                width: surface_config.width,
+                height: surface_config.height,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: SAMPLE_COUNT,
+            dimension: wgpu::TextureDimension::D2,
+            format: surface_config.format,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+            view_formats: &[],
+        });
+        let multisampled_texture_view =
+            multisampled_texture.create_view(&wgpu::TextureViewDescriptor::default());
+        (multisampled_texture, multisampled_texture_view)
+    }
+
     pub fn new(
         display: &WlDisplay,
         surface: &WlSurface,
@@ -176,22 +199,8 @@ impl WgpuState {
 
         wgpu_surface.configure(&wgpu_device, &wgpu_config);
 
-        let multisampled_texture = wgpu_device.create_texture(&wgpu::TextureDescriptor {
-            label: None,
-            size: wgpu::Extent3d {
-                width,
-                height,
-                depth_or_array_layers: 1,
-            },
-            mip_level_count: 1,
-            sample_count: SAMPLE_COUNT,
-            dimension: wgpu::TextureDimension::D2,
-            format: wgpu_config.format,
-            usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
-            view_formats: &[],
-        });
-        let multisampled_texture_view =
-            multisampled_texture.create_view(&wgpu::TextureViewDescriptor::default());
+        let (multisampled_texture, multisampled_texture_view) =
+            Self::create_multisampled_texture(&wgpu_device, &wgpu_config);
 
         // =====
 
@@ -201,7 +210,7 @@ impl WgpuState {
         let uniform_buffer = wgpu_device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: None,
             contents: bytemuck::bytes_of(&uniform),
-            usage: wgpu::BufferUsages::UNIFORM,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
         });
 
         let uniform_bind_group_layout =
@@ -306,6 +315,24 @@ impl WgpuState {
 
             screen_buffer: uniform_buffer,
             screen_bind_group: uniform_bind_group,
+        }
+    }
+
+    pub fn resize(&mut self, width: u32, height: u32) {
+        // only resize if the width or height has changed
+        if self.surface_config.width != width || self.surface_config.height != height {
+            self.surface_config.width = width;
+            self.surface_config.height = height;
+            self.surface.configure(&self.device, &self.surface_config);
+
+            (self.multisampled_texture, self.multisampled_texture_view) =
+                Self::create_multisampled_texture(&self.device, &self.surface_config);
+
+            let uniform = Uniform {
+                screen_size: [width as f32, height as f32],
+            };
+            self.queue
+                .write_buffer(&self.screen_buffer, 0, bytemuck::bytes_of(&uniform));
         }
     }
 

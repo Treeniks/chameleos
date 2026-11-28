@@ -140,26 +140,28 @@ impl State {
     }
 
     fn configure(&mut self, width: u32, height: u32, force_backend: Option<Backend>) {
-        if self.wgpu.is_none() {
-            self.draw.set_height(height);
+        self.draw.set_height(height);
+        match self.wgpu.as_mut() {
+            Some(wgpu) => wgpu.resize(width, height),
+            None => {
+                let wgpu = WgpuState::new(
+                    self.wayland.display(),
+                    self.wayland.surface(),
+                    width,
+                    height,
+                    force_backend,
+                );
 
-            let wgpu = WgpuState::new(
-                self.wayland.display(),
-                self.wayland.surface(),
-                width,
-                height,
-                force_backend,
-            );
+                if wgpu.surface_config().alpha_mode == wgpu::CompositeAlphaMode::PreMultiplied {
+                    self.draw.set_pre_multiply_stroke_color(true);
+                }
 
-            if wgpu.surface_config().alpha_mode == wgpu::CompositeAlphaMode::PreMultiplied {
-                self.draw.set_pre_multiply_stroke_color(true);
+                self.wgpu = Some(wgpu);
+
+                // some compositors are unhappy if we don't force render here
             }
-
-            self.wgpu = Some(wgpu);
-
-            // some compositors are unhappy if we don't force render here
-            self.render();
         }
+        self.render();
     }
 
     fn render(&mut self) {
