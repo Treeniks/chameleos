@@ -195,7 +195,7 @@ impl Dispatch<WlCallback, ()> for State {
         _conn: &Connection,
         _qhandle: &QueueHandle<Self>,
     ) {
-        log!(target: "chameleos::wayland", Level::Trace, "WlCallback: {:?}", event);
+        log!(target: "chameleos::wayland", Level::Debug, "WlCallback: {:?}", event);
 
         use wayland_client::protocol::wl_callback::Event;
         match event {

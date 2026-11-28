@@ -66,7 +66,7 @@ impl Dispatch<WlPointer, (), State> for MouseState {
         _conn: &Connection,
         _qhandle: &QueueHandle<State>,
     ) {
-        log!(target: "chameleos::wayland", Level::Debug, "WlPointer: {:?}", event);
+        log!(target: "chameleos::mouse", Level::Debug, "WlPointer: {:?}", event);
 
         let mouse = &mut state.mouse;
         let draw = &mut state.draw;

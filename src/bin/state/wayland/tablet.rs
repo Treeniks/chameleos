@@ -114,7 +114,7 @@ impl Dispatch<ZwpTabletToolV2, (), State> for TabletState {
         _conn: &Connection,
         _qhandle: &QueueHandle<State>,
     ) {
-        log!(target: "chameleos::wayland", Level::Debug, "ZwpTabletToolV2: {:?}", event);
+        log!(target: "chameleos::tablet", Level::Debug, "ZwpTabletToolV2: {:?}", event);
 
         let tablet = &mut state.tablet;
         let draw = &mut state.draw;

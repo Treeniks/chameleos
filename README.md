@@ -90,6 +90,8 @@ We use [`env_logger`](https://docs.rs/env_logger/latest/env_logger/) for logging
 - `chameleos::general`
 - `chameleos::socket`
 - `chameleos::wayland`
+- `chameleos::mouse`
+- `chameleos::tablet`
 - `chameleos::render`
 
 ## Why "Chameleos"?
